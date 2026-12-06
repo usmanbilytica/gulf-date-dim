@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+      - name: Example CSV is up to date
+        run: |
+          gulf-date-dim --start 2020-01-01 --end 2035-12-31 -o /tmp/check.csv
+          diff -q /tmp/check.csv examples/dim_date_sa_2020_2035.csv
